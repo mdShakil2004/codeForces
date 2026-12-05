@@ -1,0 +1,73 @@
+
+class Solution {
+    public int countSCC(ArrayList<ArrayList<Integer>> adj) {
+        int V = adj.size();
+
+        boolean[] visited = new boolean[V];
+        Stack<Integer> stack = new Stack<>();
+
+        // Step 1: DFS and store vertices by finishing time
+        for (int i = 0; i < V; i++) {
+            if (!visited[i]) {
+                dfs1(i, adj, visited, stack);
+            }
+        }
+
+        // Step 2: Reverse the graph
+        ArrayList<ArrayList<Integer>> reverse = new ArrayList<>();
+
+        for (int i = 0; i < V; i++) {
+            reverse.add(new ArrayList<>());
+        }
+
+        for (int i = 0; i < V; i++) {
+            for (int node : adj.get(i)) {
+                reverse.get(node).add(i);
+            }
+        }
+
+        // Step 3: DFS on reversed graph in stack order
+        Arrays.fill(visited, false);
+        int count = 0;
+
+        while (!stack.isEmpty()) {
+            int node = stack.pop();
+
+            if (!visited[node]) {
+                dfs2(node, reverse, visited);
+                count++;
+            }
+        }
+
+        return count;
+    }
+
+    private void dfs1(int node,
+                      ArrayList<ArrayList<Integer>> adj,
+                      boolean[] visited,
+                      Stack<Integer> stack) {
+
+        visited[node] = true;
+
+        for (int neighbor : adj.get(node)) {
+            if (!visited[neighbor]) {
+                dfs1(neighbor, adj, visited, stack);
+            }
+        }
+
+        stack.push(node);
+    }
+
+    private void dfs2(int node,
+                      ArrayList<ArrayList<Integer>> adj,
+                      boolean[] visited) {
+
+        visited[node] = true;
+
+        for (int neighbor : adj.get(node)) {
+            if (!visited[neighbor]) {
+                dfs2(neighbor, adj, visited);
+            }
+        }
+    }
+}
