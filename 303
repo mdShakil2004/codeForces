@@ -1,0 +1,23 @@
+
+class Solution {
+    public int minCoins(int coins[], int sum) {
+        
+        int[] dp = new int[sum + 1];
+        
+        // Initialize with infinity
+        Arrays.fill(dp, sum + 1);
+        
+        // Base case: 0 coins needed for sum 0
+        dp[0] = 0;
+        
+        for (int coin : coins) {
+            
+            for (int j = coin; j <= sum; j++) {
+                
+                dp[j] = Math.min(dp[j], 1 + dp[j - coin]);
+            }
+        }
+        
+        return dp[sum] > sum ? -1 : dp[sum];
+    }
+}
