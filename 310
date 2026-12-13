@@ -1,0 +1,27 @@
+
+class Solution {
+    public Node constructTree(String postfix) {
+
+        Stack<Node> stack = new Stack<>();
+
+        for (char ch : postfix.toCharArray()) {
+
+            // If operand, create a node
+            if (Character.isLetterOrDigit(ch)) {
+                stack.push(new Node(ch));
+            }
+
+            // If operator, construct subtree
+            else {
+                Node root = new Node(ch);
+
+                root.right = stack.pop();
+                root.left = stack.pop();
+
+                stack.push(root);
+            }
+        }
+
+        return stack.pop();
+    }
+}
