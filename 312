@@ -1,0 +1,145 @@
+
+import java.util.*;
+
+class Solution {
+
+    int reachableRooms(int n, int gates[][]) {
+
+        // Build original and reversed graphs.
+        // Rooms are numbered from 1 to n.
+        ArrayList<ArrayList<Integer>> adj = new ArrayList<>();
+        ArrayList<ArrayList<Integer>> rev = new ArrayList<>();
+
+        for (int i = 0; i <= n; i++) {
+            adj.add(new ArrayList<>());
+            rev.add(new ArrayList<>());
+        }
+
+        for (int[] gate : gates) {
+            int u = gate[0];
+            int v = gate[1];
+
+            adj.get(u).add(v);
+            rev.get(v).add(u);
+        }
+
+        // --------------------------------
+        // PASS 1: Find finishing order
+        // --------------------------------
+
+        boolean[] visited = new boolean[n + 1];
+        int[] nextIndex = new int[n + 1];
+
+        ArrayList<Integer> order = new ArrayList<>();
+
+        for (int start = 1; start <= n; start++) {
+
+            if (visited[start]) continue;
+
+            Stack<Integer> stack = new Stack<>();
+
+            stack.push(start);
+            visited[start] = true;
+
+            while (!stack.isEmpty()) {
+
+                int u = stack.peek();
+
+                if (nextIndex[u] < adj.get(u).size()) {
+
+                    int v = adj.get(u).get(nextIndex[u]++);
+
+                    if (!visited[v]) {
+                        visited[v] = true;
+                        stack.push(v);
+                    }
+
+                } else {
+
+                    // All neighbors processed.
+                    stack.pop();
+                    order.add(u);
+                }
+            }
+        }
+
+        // --------------------------------
+        // PASS 2: Find SCCs in reverse graph
+        // --------------------------------
+
+        Arrays.fill(visited, false);
+
+        int[] component = new int[n + 1];
+        int[] componentSize = new int[n + 1];
+
+        int sccCount = 0;
+
+        for (int i = order.size() - 1; i >= 0; i--) {
+
+            int start = order.get(i);
+
+            if (visited[start]) continue;
+
+            sccCount++;
+
+            Stack<Integer> stack = new Stack<>();
+            stack.push(start);
+            visited[start] = true;
+
+            while (!stack.isEmpty()) {
+
+                int u = stack.pop();
+
+                component[u] = sccCount;
+                componentSize[sccCount]++;
+
+                for (int v : rev.get(u)) {
+
+                    if (!visited[v]) {
+                        visited[v] = true;
+                        stack.push(v);
+                    }
+                }
+            }
+        }
+
+        // --------------------------------
+        // PASS 3: Count outgoing SCC edges
+        // --------------------------------
+
+        boolean[] hasOutgoing = new boolean[sccCount + 1];
+
+        for (int[] gate : gates) {
+
+            int u = gate[0];
+            int v = gate[1];
+
+            int cu = component[u];
+            int cv = component[v];
+
+            // Edge between different SCCs
+            if (cu != cv) {
+                hasOutgoing[cu] = true;
+            }
+        }
+
+        // --------------------------------
+        // PASS 4: Find unique sink SCC
+        // --------------------------------
+
+        int sinkCount = 0;
+        int answer = 0;
+
+        for (int i = 1; i <= sccCount; i++) {
+
+            if (!hasOutgoing[i]) {
+
+                sinkCount++;
+
+                answer = componentSize[i];
+            }
+        }
+
+        return sinkCount == 1 ? answer : 0;
+    }
+}
