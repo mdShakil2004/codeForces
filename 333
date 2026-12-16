@@ -1,0 +1,69 @@
+
+class Solution {
+    
+    private void dfs(int node, 
+                     ArrayList<ArrayList<Integer>> adj,
+                     boolean[] visited) {
+        
+        visited[node] = true;
+        
+        for (int neighbor : adj.get(node)) {
+            if (!visited[neighbor]) {
+                dfs(neighbor, adj, visited);
+            }
+        }
+    }
+    
+    public int isEulerCircuit(ArrayList<ArrayList<Integer>> adj) {
+        
+        int n = adj.size();
+        int odd = 0;
+        
+        // Step 1: Count vertices with odd degree
+        for (int i = 0; i < n; i++) {
+            if (adj.get(i).size() % 2 != 0) {
+                odd++;
+            }
+        }
+        
+        // Step 2: More than 2 odd degree vertices
+        if (odd > 2) {
+            return 0;
+        }
+        
+        // Step 3: Find a vertex having at least one edge
+        int start = -1;
+        
+        for (int i = 0; i < n; i++) {
+            if (!adj.get(i).isEmpty()) {
+                start = i;
+                break;
+            }
+        }
+        
+        // Step 4: Check connectivity using DFS
+        boolean[] visited = new boolean[n];
+        
+        if (start != -1) {
+            dfs(start, adj, visited);
+        }
+        
+        // Step 5: All vertices with edges must be connected
+        for (int i = 0; i < n; i++) {
+            if (!adj.get(i).isEmpty() && !visited[i]) {
+                return 0;
+            }
+        }
+        
+        // Step 6: Determine Eulerian type
+        if (odd == 0) {
+            return 2;  // Eulerian Circuit
+        }
+        
+        if (odd == 2) {
+            return 1;  // Eulerian Path
+        }
+        
+        return 0;
+    }
+}
