@@ -1,0 +1,36 @@
+
+class Solution {
+    public static int closestToZero(int arr[]) {
+
+        Arrays.sort(arr);
+
+        int left = 0;
+        int right = arr.length - 1;
+
+        int bestSum = arr[left] + arr[right];
+
+        while (left < right) {
+
+            int sum = arr[left] + arr[right];
+
+            // Update best answer
+            if (Math.abs(sum) < Math.abs(bestSum) ||
+                (Math.abs(sum) == Math.abs(bestSum) && sum > bestSum)) {
+
+                bestSum = sum;
+            }
+
+            if (sum < 0) {
+                left++;
+            }
+            else if (sum > 0) {
+                right--;
+            }
+            else {
+                return 0;
+            }
+        }
+
+        return bestSum;
+    }
+}
