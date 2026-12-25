@@ -1,0 +1,48 @@
+
+class Solution {
+    static final long MOD = 1_000_000_007L;
+
+    static long modPow(long a, long b) {
+        long res = 1;
+
+        while (b > 0) {
+            if ((b & 1) == 1) {
+                res = (res * a) % MOD;
+            }
+
+            a = (a * a) % MOD;
+            b >>= 1;
+        }
+
+        return res;
+    }
+
+    public int findNthTerm(int n, int[] arr) {
+        int k = arr.length;
+
+        long[] dp = new long[n + 1];
+        long product = 1;
+
+        // Initialize first k terms
+        for (int i = 0; i < k; i++) {
+            dp[i] = arr[i];
+            product = (product * arr[i]) % MOD;
+        }
+
+        // Generate remaining terms
+        for (int i = k; i <= n; i++) {
+
+            // Product of previous k terms
+            dp[i] = product;
+
+            // Remove the element leaving the window
+            long inverse = modPow(dp[i - k], MOD - 2);
+
+            // Update sliding window product
+            product = (product * inverse) % MOD;
+            product = (product * dp[i]) % MOD;
+        }
+
+        return (int) dp[n];
+    }
+}
