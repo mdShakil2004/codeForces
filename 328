@@ -1,0 +1,64 @@
+
+import java.util.*;
+
+class Solution {
+    public int minDeques(int[] arr) {
+        int n = arr.length;
+
+        // Step 1: Coordinate compression
+        int[] sorted = arr.clone();
+        Arrays.sort(sorted);
+
+        int[] rank = new int[n];
+
+        for (int i = 0; i < n; i++) {
+            rank[i] = Arrays.binarySearch(sorted, arr[i]);
+        }
+
+        // Step 2: Find forbidden intervals
+        int INF = n + 1;
+        int[] best = new int[n];
+        Arrays.fill(best, INF);
+
+        TreeSet<Integer> seen = new TreeSet<>();
+
+        for (int x : rank) {
+
+            Integer lo = seen.lower(x);
+            Integer hi = seen.higher(x);
+
+            if (lo != null && hi != null) {
+                best[lo] = Math.min(best[lo], hi);
+            }
+
+            seen.add(x);
+        }
+
+        // Step 3: Calculate suffix minimum
+        int[] limit = new int[n];
+
+        int suffixMin = INF;
+
+        for (int i = n - 1; i >= 0; i--) {
+
+            suffixMin = Math.min(suffixMin, best[i]);
+
+            if (suffixMin == INF) {
+                limit[i] = n - 1;
+            } else {
+                limit[i] = suffixMin - 1;
+            }
+        }
+
+        // Step 4: Greedy partition
+        int ans = 0;
+        int left = 0;
+
+        while (left < n) {
+            ans++;
+            left = limit[left] + 1;
+        }
+
+        return ans;
+    }
+}
