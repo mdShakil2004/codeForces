@@ -1,0 +1,34 @@
+
+class Solution {
+    public int[] bitonicArray(int n, int l, int r) {
+
+        int d = r - l;
+
+        // Step 1: Check whether construction is possible
+        if (n > 2 * d + 1) {
+            return new int[]{-1};
+        }
+
+        // Step 2: Minimum number of elements before peak
+        int left = Math.max(1, n - 1 - d);
+
+        int[] ans = new int[n];
+
+        // Step 3: Construct increasing portion
+        int start = r - left;
+
+        for (int i = 0; i <= left; i++) {
+            ans[i] = start + i;
+        }
+
+        // Step 4: Construct decreasing portion
+        int value = r - 1;
+
+        for (int i = left + 1; i < n; i++) {
+            ans[i] = value;
+            value--;
+        }
+
+        return ans;
+    }
+}
