@@ -1,0 +1,45 @@
+
+import java.util.Arrays;
+
+class Solution {
+    public int minTime(int[] times) {
+
+        Arrays.sort(times);
+
+        int n = times.length;
+
+        // Base cases
+        if (n == 1) return times[0];
+        if (n == 2) return times[1];
+        if (n == 3) return times[0] + times[1] + times[2];
+
+        long total = 0;
+
+        while (n > 3) {
+
+            int a = times[0];       // Fastest
+            int b = times[1];       // Second fastest
+            int y = times[n - 2];   // Second slowest
+            int z = times[n - 1];   // Slowest
+
+            long strategy1 = (long) a + 2L * b + z;
+            long strategy2 = 2L * a + y + z;
+
+            total += Math.min(strategy1, strategy2);
+
+            // Two slowest people have crossed
+            n -= 2;
+        }
+
+        // Handle remaining people
+        if (n == 3) {
+            total += times[0] + times[1] + times[2];
+        } else if (n == 2) {
+            total += times[1];
+        } else if (n == 1) {
+            total += times[0];
+        }
+
+        return (int) total;
+    }
+}
